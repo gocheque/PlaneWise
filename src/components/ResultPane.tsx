@@ -1,30 +1,37 @@
-import { formatAge } from "@/lib/pretty";
+import { formatAgeLabel, interpolate, t, type Lang } from "@/lib/i18n";
+import { statusTone, translateStatus } from "@/lib/pretty";
 import type { AircraftFactSheet, Photo } from "@/lib/types";
 
 type Fact = { label: string; value?: string };
 
-function factsFor(aircraft: AircraftFactSheet): Fact[] {
+function factsFor(aircraft: AircraftFactSheet, lang: Lang): Fact[] {
   return [
-    { label: "Immatriculation", value: aircraft.registration },
-    { label: "Type / modèle", value: aircraft.type },
-    { label: "Constructeur", value: aircraft.manufacturer },
+    { label: t(lang, "type"), value: aircraft.type },
+    { label: t(lang, "manufacturer"), value: aircraft.manufacturer },
+    { label: t(lang, "modelIcao"), value: aircraft.icaoType },
+    { label: t(lang, "iata"), value: aircraft.iataType },
+    { label: t(lang, "airline"), value: aircraft.operator },
+    { label: t(lang, "owner"), value: aircraft.owner },
     {
-      label: "Âge",
-      value: formatAge(aircraft.ageYears, aircraft.yearBuilt),
+      label: t(lang, "year"),
+      value: aircraft.yearBuilt != null ? String(aircraft.yearBuilt) : undefined,
     },
-    { label: "N° de série / MSN", value: aircraft.serial },
-    { label: "Exploitant", value: aircraft.operator },
-    { label: "Propriétaire", value: aircraft.owner },
-    { label: "Statut", value: aircraft.status },
-    { label: "Code OACI", value: aircraft.icaoType },
-    { label: "Code IATA", value: aircraft.iataType },
-    { label: "Code Mode S", value: aircraft.icao24 },
-    { label: "Date de livraison", value: aircraft.deliveryDate },
     {
-      label: "Autres immatriculations",
+      label: t(lang, "age"),
+      value:
+        aircraft.ageYears != null
+          ? formatAgeLabel(aircraft.ageYears, lang)
+          : undefined,
+    },
+    { label: t(lang, "delivery"), value: aircraft.deliveryDate },
+    { label: t(lang, "msn"), value: aircraft.serial },
+    { label: t(lang, "engines"), value: aircraft.engines },
+    { label: t(lang, "country"), value: aircraft.country },
+    { label: t(lang, "icao24"), value: aircraft.icao24 },
+    {
+      label: t(lang, "previousRegs"),
       value: aircraft.previousRegistrations?.join(", "),
     },
-    { label: "Pays", value: aircraft.country },
   ].filter((fact) => Boolean(fact.value));
 }
 
@@ -32,46 +39,61 @@ function PhotoBlock({
   photo,
   featured,
   registration,
+  lang,
 }: {
   photo: Photo;
   featured: boolean;
   registration: string;
+  lang: Lang;
 }) {
-  const image = (
-    // Planespotters ToS: load their URL as-is in the browser, do not proxy.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={photo.url}
-      alt={
-        featured
-          ? `Photographie de l’avion ${registration}`
-          : `Photo supplémentaire de ${registration}`
-      }
-      width={photo.width ?? 800}
-      height={photo.height ?? 530}
-      className={featured ? "photo-main" : "photo-thumb"}
-    />
-  );
-
+  const credit = `© ${photo.photographer} ${t(lang, "via")} ${photo.sourceName}`;
   return (
     <figure className={featured ? "photo-figure" : "photo-thumb-figure"}>
-      <a href={photo.link}>{image}</a>
-      <figcaption>
-        Photo : {photo.photographer}
-        {" · "}
-        <a href={photo.link}>{photo.sourceName}</a>
-      </figcaption>
+      <a href={photo.link} className="photo-frame">
+        {/* Planespotters ToS: load their URL as-is in the browser, do not proxy. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={photo.url}
+          alt={interpolate(
+            t(lang, featured ? "photoAlt" : "photoAltExtra"),
+            { reg: registration },
+          )}
+          width={photo.width ?? 800}
+          height={photo.height ?? 530}
+          className={featured ? "photo-main" : "photo-thumb"}
+        />
+        <span className="photo-credit">{credit}</span>
+      </a>
     </figure>
   );
 }
 
-export function ResultPane({ aircraft }: { aircraft: AircraftFactSheet }) {
-  const facts = factsFor(aircraft);
+export function ResultPane({
+  aircraft,
+  lang,
+}: {
+  aircraft: AircraftFactSheet;
+  lang: Lang;
+}) {
+  const facts = factsFor(aircraft, lang);
   const [hero, ...gallery] = aircraft.photos;
+  const tone = statusTone(aircraft.status);
+  const statusLabel =
+    tone === "active"
+      ? t(lang, "statusActive")
+      : translateStatus(aircraft.status, lang);
 
   return (
-    <article className="result">
-      <h2 className="result-reg">{aircraft.registration}</h2>
+    <article className="result-card">
+      <header className="result-head">
+        <h1 className="result-reg">{aircraft.registration}</h1>
+        {statusLabel ? (
+          <span className={tone === "active" ? "status-pill is-active" : "status-pill"}>
+            {statusLabel}
+          </span>
+        ) : null}
+      </header>
+
       <dl className="facts">
         {facts.map((fact) => (
           <div key={fact.label} className="fact">
@@ -83,66 +105,67 @@ export function ResultPane({ aircraft }: { aircraft: AircraftFactSheet }) {
 
       {hero ? (
         <div className="photos">
-          <PhotoBlock photo={hero} featured registration={aircraft.registration} />
+          <PhotoBlock
+            photo={hero}
+            featured
+            registration={aircraft.registration}
+            lang={lang}
+          />
           {gallery.length > 0 ? (
             <div className="photo-gallery">
-              {gallery.slice(0, 4).map((photo) => (
+              {gallery.slice(0, 6).map((photo) => (
                 <PhotoBlock
                   key={photo.url}
                   photo={photo}
                   featured={false}
                   registration={aircraft.registration}
+                  lang={lang}
                 />
               ))}
             </div>
           ) : null}
+          <p className="photo-note">{t(lang, "photoNote")}</p>
         </div>
       ) : (
-        <p className="notice">
-          Aucune photographie de cette cellule n’a été trouvée. La fiche ci-dessus
-          reprend uniquement les données publiques disponibles.
-        </p>
+        <p className="notice">{t(lang, "noPhoto")}</p>
       )}
     </article>
   );
 }
 
-export function NotFoundPane({ registration }: { registration: string }) {
+export function NotFoundPane({
+  registration,
+  lang,
+}: {
+  registration: string;
+  lang: Lang;
+}) {
   return (
-    <div className="notice notice-box">
-      <p>
-        Aucune fiche n’a été trouvée pour « {registration} ». Vérifiez le format
-        de l’immatriculation (exemple : F-HTYA, G-ZBKA, N12345).
-      </p>
+    <div className="notice-card">
+      <p>{interpolate(t(lang, "notFound"), { reg: registration })}</p>
     </div>
   );
 }
 
-export function InvalidPane() {
+export function InvalidPane({ lang }: { lang: Lang }) {
   return (
-    <div className="notice notice-box">
-      <p>
-        Cette immatriculation n’est pas reconnue. Utilisez 2 à 10 caractères
-        (lettres et chiffres), avec ou sans tiret.
-      </p>
+    <div className="notice-card">
+      <p>{t(lang, "invalid")}</p>
     </div>
   );
 }
 
-export function ErrorPane() {
+export function ErrorPane({ lang }: { lang: Lang }) {
   return (
-    <div className="notice notice-box">
-      <p>
-        La recherche n’a pas pu aboutir. Réessayez dans un moment — les sources
-        publiques peuvent être temporairement indisponibles.
-      </p>
+    <div className="notice-card">
+      <p>{t(lang, "error")}</p>
     </div>
   );
 }
 
 export function ResultSkeleton() {
   return (
-    <div className="result" aria-hidden="true">
+    <div className="result-card" aria-hidden="true">
       <div className="skeleton skeleton-title" />
       <div className="skeleton skeleton-line" />
       <div className="skeleton skeleton-line" />

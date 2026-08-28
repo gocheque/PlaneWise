@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { getLang } from "@/lib/lang";
 import "./globals.css";
 
-const geistSans = Geist({
+const sans = Plus_Jakarta_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
+const mono = Geist_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
 });
 
 const title = "PlaneWise";
 const description =
-  "Fiche d’un avion à partir de son immatriculation — type, âge, photo de la cellule. planewise.io";
+  "Look up an aircraft by registration — specs, age, and a photo of that airframe. planewise.io";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://planewise.io"),
@@ -29,7 +32,7 @@ export const metadata: Metadata = {
     "avion",
     "immatriculation",
     "tail number",
-    "fiche avion",
+    "aircraft registration",
     "PlaneWise",
   ],
   alternates: { canonical: "/" },
@@ -49,13 +52,20 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const lang = await getLang();
   return (
     <html
-      lang="fr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      lang={lang}
+      className={`${sans.variable} ${mono.variable} h-full antialiased`}
     >
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <div className="app-shell">
+          <SiteHeader lang={lang} />
+          {children}
+          <SiteFooter lang={lang} />
+        </div>
+      </body>
     </html>
   );
 }

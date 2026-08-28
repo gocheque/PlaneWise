@@ -9,7 +9,6 @@ import {
   ageFromYear,
   formatType,
   parseYearPrefix,
-  translateStatus,
 } from "./pretty";
 import { airportDataByHex, airportDataPhotos, airportDataProfile } from "./sources/airportData";
 import { commonsPhotos } from "./sources/commons";
@@ -147,10 +146,11 @@ export async function lookupAircraft(raw: string): Promise<LookupResult> {
     if (sameAirframe && airportHtmlMatches) {
       sheet.yearBuilt = sheet.yearBuilt ?? airportHtmlMatches.yearBuilt;
       sheet.serial = sheet.serial ?? airportHtmlMatches.serial;
-      sheet.status = translateStatus(airportHtmlMatches.status);
+      sheet.status = airportHtmlMatches.status;
       sheet.owner = airportHtmlMatches.owner;
       sheet.deliveryDate = airportHtmlMatches.deliveryDate;
       sheet.previousRegistrations = airportHtmlMatches.previousRegistrations;
+      sheet.engines = airportHtmlMatches.engines;
       if (!sheet.manufacturer) sheet.manufacturer = airportHtmlMatches.manufacturer;
       if (airportHtmlMatches.type) {
         sheet.type = formatType(

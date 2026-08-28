@@ -1,4 +1,4 @@
-import { formatDeliveryDate } from "../pretty";
+import { formatDeliveryDate, formatEngineLine } from "../pretty";
 import { registrationsMatch } from "../normalize";
 
 export type AirportDataInfo = {
@@ -13,6 +13,7 @@ export type AirportDataInfo = {
   owner?: string;
   deliveryDate?: string;
   previousRegistrations?: string[];
+  engines?: string;
   link: string;
 };
 
@@ -73,6 +74,10 @@ export function parseAirportProfileHtml(
   const owner = tableCell(html, "Owner");
   const deliveryDate = formatDeliveryDate(tableCell(html, "Delivery Date"));
   const icao24 = tableCell(html, "Mode S (ICAO24) Code")?.toUpperCase();
+  const engines = formatEngineLine(
+    tableCell(html, "Number of Engines"),
+    tableCell(html, "Engine Manufacturer and Model"),
+  );
 
   return {
     registration: registration.toUpperCase(),
@@ -84,6 +89,7 @@ export function parseAirportProfileHtml(
     owner,
     deliveryDate,
     icao24,
+    engines,
     previousRegistrations: previousRegs(html, expectedReg),
   };
 }

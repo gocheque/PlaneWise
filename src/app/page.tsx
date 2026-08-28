@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SearchForm } from "@/components/SearchForm";
 import { ResultSkeleton } from "@/components/ResultPane";
 import { SearchResults } from "@/components/SearchResults";
-import { SiteFooter } from "@/components/SiteFooter";
+import { Logo } from "@/components/Logo";
+import { getLang } from "@/lib/lang";
+import { t } from "@/lib/i18n";
 import { normalizeRegistration } from "@/lib/normalize";
 
 type PageProps = {
@@ -15,17 +16,20 @@ export async function generateMetadata({
   searchParams,
 }: PageProps): Promise<Metadata> {
   const { q } = await searchParams;
+  const lang = await getLang();
   const registration = q ? normalizeRegistration(q) : null;
   if (!registration) {
     return {
       title: "PlaneWise",
-      description:
-        "Recherchez un avion par immatriculation et consultez sa fiche sur planewise.io.",
+      description: t(lang, "tagline"),
     };
   }
   return {
     title: registration,
-    description: `Fiche de l’avion ${registration} — type, âge, photo de la cellule. PlaneWise · planewise.io`,
+    description:
+      lang === "en"
+        ? `Fact sheet for ${registration} — type, age, photo of that airframe. PlaneWise · planewise.io`
+        : `Fiche de l’avion ${registration} — type, âge, photo de la cellule. PlaneWise · planewise.io`,
     alternates: { canonical: `/?q=${encodeURIComponent(registration)}` },
     openGraph: {
       title: `${registration} · PlaneWise`,
@@ -37,29 +41,27 @@ export async function generateMetadata({
 export default async function Home({ searchParams }: PageProps) {
   const { q } = await searchParams;
   const query = q?.trim() ?? "";
+  const lang = await getLang();
+
+  if (query) {
+    return (
+      <main className="page is-result">
+        <SearchForm lang={lang} defaultValue={query} compact />
+        <Suspense fallback={<ResultSkeleton />}>
+          <SearchResults query={query} lang={lang} />
+        </Suspense>
+      </main>
+    );
+  }
 
   return (
-    <div className="page">
-      <header>
-        <Link href="/" className="wordmark">
-          PlaneWise
-        </Link>
-      </header>
-
-      <SearchForm defaultValue={query} />
-
-      {query ? (
-        <Suspense fallback={<ResultSkeleton />}>
-          <SearchResults query={query} />
-        </Suspense>
-      ) : (
-        <p className="lede">
-          Entrez une immatriculation pour afficher la fiche de l’avion et, quand
-          elle existe, une photo de cette cellule.
-        </p>
-      )}
-
-      <SiteFooter />
-    </div>
+    <main className="page is-home">
+      <div className="hero">
+        <Logo size={88} className="hero-logo" />
+        <h1 className="hero-title">PlaneWise.io</h1>
+        <p className="lede">{t(lang, "tagline")}</p>
+        <SearchForm lang={lang} defaultValue={query} />
+      </div>
+    </main>
   );
 }

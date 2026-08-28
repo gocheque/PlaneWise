@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "PlaneWise — fiche avion par immatriculation";
+export const alt = "PlaneWise.io — aircraft registration lookup";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -13,19 +13,33 @@ export default function OpenGraphImage() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
+          alignItems: "center",
           justifyContent: "center",
-          padding: 80,
-          background: "#12141a",
-          color: "#eeeae3",
-          fontSize: 64,
+          background: "#f4f7fb",
+          color: "#1c2430",
         }}
       >
-        <div style={{ fontSize: 28, letterSpacing: 6, color: "#c9a227" }}>
-          PLANEWISE.IO
+        <div
+          style={{
+            width: 88,
+            height: 112,
+            borderRadius: 999,
+            background: "#2F7BFF",
+            marginBottom: 28,
+          }}
+        />
+        <div
+          style={{
+            fontSize: 64,
+            fontWeight: 800,
+            color: "#2F7BFF",
+            letterSpacing: -2,
+          }}
+        >
+          PlaneWise.io
         </div>
-        <div style={{ marginTop: 24, fontWeight: 700 }}>PlaneWise</div>
-        <div style={{ marginTop: 16, fontSize: 32, color: "#9b958a" }}>
-          Fiche d’un avion à partir de son immatriculation
+        <div style={{ marginTop: 16, fontSize: 28, color: "#6b7380" }}>
+          Look up any aircraft registration
         </div>
       </div>
     ),

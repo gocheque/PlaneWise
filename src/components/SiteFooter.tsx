@@ -1,4 +1,6 @@
-export function SiteFooter() {
+import { t, type Lang } from "@/lib/i18n";
+
+export function SiteFooter({ lang }: { lang: Lang }) {
   return (
     <footer className="site-footer">
       <p>
@@ -6,11 +8,7 @@ export function SiteFooter() {
         {" · "}
         <a href="https://planewise.io">planewise.io</a>
       </p>
-      <p>
-        Données issues de registres et bases publiques (hexdb, Airport-Data,
-        Planespotters.net, Wikimedia Commons). Les fiches peuvent être
-        incomplètes.
-      </p>
+      <p>{t(lang, "footer")}</p>
     </footer>
   );
 }

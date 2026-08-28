@@ -1,20 +1,15 @@
-import Link from "next/link";
 import { SearchForm } from "@/components/SearchForm";
-import { SiteFooter } from "@/components/SiteFooter";
+import { getLang } from "@/lib/lang";
+import { t } from "@/lib/i18n";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const lang = await getLang();
   return (
-    <div className="page">
-      <header>
-        <Link href="/" className="wordmark">
-          PlaneWise
-        </Link>
-      </header>
-      <SearchForm />
-      <div className="notice notice-box">
-        <p>Cette page n’existe pas. Recherchez une immatriculation ci-dessus.</p>
+    <main className="page is-home">
+      <SearchForm lang={lang} />
+      <div className="notice-card">
+        <p>{t(lang, "pageNotFound")}</p>
       </div>
-      <SiteFooter />
-    </div>
+    </main>
   );
 }

@@ -4,11 +4,12 @@ import { normalizeRegistration, registrationVariants } from "./normalize";
 import { recordsCompatible } from "./compat";
 import {
   ageFromYear,
-  formatAge,
+  formatEngineLine,
   formatType,
   parseYearPrefix,
   translateStatus,
 } from "./pretty";
+import { formatAgeLabel } from "./i18n";
 import { iataCodeFor } from "./iata";
 import { parseAirportProfileHtml } from "./sources/airportDataParse";
 
@@ -55,9 +56,12 @@ describe("pretty helpers", () => {
   });
 
   it("translates known statuses and computes age", () => {
-    assert.equal(translateStatus("Registered"), "Immatriculé");
+    assert.equal(translateStatus("Registered", "fr"), "Actif");
+    assert.equal(translateStatus("Registered", "en"), "Active");
     assert.equal(ageFromYear(2019, new Date("2026-08-28T00:00:00Z")), 7);
-    assert.equal(formatAge(7, 2019), "7 ans (2019)");
+    assert.equal(formatAgeLabel(7, "fr"), "7 ans");
+    assert.equal(formatAgeLabel(7, "en"), "7 years");
+    assert.equal(formatEngineLine("2", "Rolls-Royce Trent XWB-84"), "2 × Rolls-Royce Trent XWB-84");
   });
 
   it("maps common ICAO types to IATA codes", () => {
@@ -91,6 +95,8 @@ describe("airport-data HTML parser", () => {
         <tr><td>Year built</td><td>2019</td></tr>
         <tr><td>Construction Number (C/N)</td><td>331</td></tr>
         <tr><td>Registration Number</td><td>F-HTYA</td></tr>
+        <tr><td>Number of Engines</td><td>2</td></tr>
+        <tr><td>Engine Manufacturer and Model</td><td>Rolls-Royce Trent XWB-84</td></tr>
         <tr><td>Current Status</td><td>Registered</td></tr>
         <tr><td>Delivery Date</td><td>2019-09-00</td></tr>
         <tr><td>Owner</td><td>Air France</td></tr>
@@ -104,6 +110,7 @@ describe("airport-data HTML parser", () => {
     assert.equal(parsed?.yearBuilt, 2019);
     assert.equal(parsed?.serial, "331");
     assert.equal(parsed?.status, "Registered");
+    assert.equal(parsed?.engines, "2 × Rolls-Royce Trent XWB-84");
     assert.equal(parsed?.deliveryDate, "2019-09");
     assert.deepEqual(parsed?.previousRegistrations, ["F-WZFN"]);
   });

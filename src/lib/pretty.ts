@@ -1,24 +1,35 @@
-const STATUS_FR: Record<string, string> = {
-  registered: "Immatriculé",
-  active: "En service",
-  operational: "En service",
-  stored: "Stocké",
-  parked: "Stocké",
-  scrapped: "Détruit",
-  broken: "Détruit",
-  "written off": "Radié",
-  writtenoff: "Radié",
-  "written-off": "Radié",
-  preserved: "Préservé",
-  "on order": "En commande",
-  destroyed: "Détruit",
+import type { Lang } from "./i18n";
+
+const STATUS_LABEL: Record<string, { fr: string; en: string }> = {
+  registered: { fr: "Actif", en: "Active" },
+  active: { fr: "Actif", en: "Active" },
+  operational: { fr: "Actif", en: "Active" },
+  stored: { fr: "Stocké", en: "Stored" },
+  parked: { fr: "Stocké", en: "Stored" },
+  scrapped: { fr: "Détruit", en: "Scrapped" },
+  broken: { fr: "Détruit", en: "Scrapped" },
+  "written off": { fr: "Radié", en: "Written off" },
+  writtenoff: { fr: "Radié", en: "Written off" },
+  "written-off": { fr: "Radié", en: "Written off" },
+  preserved: { fr: "Préservé", en: "Preserved" },
+  "on order": { fr: "En commande", en: "On order" },
+  destroyed: { fr: "Détruit", en: "Destroyed" },
 };
 
-export function translateStatus(raw?: string): string | undefined {
+const ACTIVE_KEYS = new Set(["registered", "active", "operational"]);
+
+export function statusTone(raw?: string): "active" | "muted" | null {
+  if (!raw?.trim()) return null;
+  return ACTIVE_KEYS.has(raw.trim().toLowerCase()) ? "active" : "muted";
+}
+
+export function translateStatus(raw?: string, lang: Lang = "fr"): string | undefined {
   if (!raw) return undefined;
   const cleaned = raw.replace(/\s+/g, " ").trim();
   if (!cleaned) return undefined;
-  return STATUS_FR[cleaned.toLowerCase()] ?? cleaned;
+  const mapped = STATUS_LABEL[cleaned.toLowerCase()];
+  if (mapped) return mapped[lang];
+  return cleaned;
 }
 
 export function formatType(raw?: string): string | undefined {
@@ -60,9 +71,14 @@ export function formatDeliveryDate(raw?: string): string | undefined {
   return value;
 }
 
-export function formatAge(ageYears?: number, yearBuilt?: number): string | undefined {
-  if (ageYears == null && yearBuilt == null) return undefined;
-  if (ageYears == null) return String(yearBuilt);
-  const years = ageYears === 1 ? "1 an" : `${ageYears} ans`;
-  return yearBuilt != null ? `${years} (${yearBuilt})` : years;
+export function formatEngineLine(
+  count?: string,
+  model?: string,
+): string | undefined {
+  const cleanModel = model?.replace(/\s+/g, " ").trim();
+  const cleanCount = count?.trim();
+  if (cleanModel && cleanCount && /^\d+$/.test(cleanCount)) {
+    return `${cleanCount} × ${cleanModel}`;
+  }
+  return cleanModel || undefined;
 }

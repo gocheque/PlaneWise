@@ -30,6 +30,7 @@ export type AircraftFactSheet = {
   icao24?: string;
   deliveryDate?: string;
   previousRegistrations?: string[];
+  engines?: string;
   country?: string;
   photos: Photo[];
   sources: DataSource[];

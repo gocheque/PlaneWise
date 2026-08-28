@@ -15,6 +15,8 @@ npm i && npm run dev
 
 Ouvrez [http://localhost:3000](http://localhost:3000), puis essayez par exemple `F-HTYA` ou `A6-EUA`.
 
+L’interface est en français par défaut, avec un basculeur **FR | ENG** dans l’en-tête (mémorisé dans un cookie).
+
 ## Production
 
 Déploiement standard sur Vercel (`next build`). Aucune variable d’environnement.
