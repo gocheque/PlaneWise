@@ -7,7 +7,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
   return (
     <header className="site-header">
       <Link href="/" className="brand">
-        <Logo size={28} />
+        <Logo size={30} />
         <span>PlaneWise</span>
       </Link>
       <LanguageToggle lang={lang} />

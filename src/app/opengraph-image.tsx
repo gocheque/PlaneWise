@@ -1,10 +1,15 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt = "PlaneWise.io — aircraft registration lookup";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const pin = await readFile(join(process.cwd(), "public/logo-pin.png"));
+  const src = `data:image/png;base64,${pin.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -15,30 +20,23 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#f4f7fb",
-          color: "#1c2430",
+          background: "#f5f9fd",
+          color: "#1a2330",
         }}
       >
+        <img src={src} width={140} height={160} alt="" />
         <div
           style={{
-            width: 88,
-            height: 112,
-            borderRadius: 999,
-            background: "#2F7BFF",
-            marginBottom: 28,
-          }}
-        />
-        <div
-          style={{
-            fontSize: 64,
+            marginTop: 28,
+            fontSize: 58,
             fontWeight: 800,
-            color: "#2F7BFF",
-            letterSpacing: -2,
+            color: "#1d80e6",
+            letterSpacing: -1,
           }}
         >
           PlaneWise.io
         </div>
-        <div style={{ marginTop: 16, fontSize: 28, color: "#6b7380" }}>
+        <div style={{ marginTop: 14, fontSize: 26, color: "#6a7380" }}>
           Look up any aircraft registration
         </div>
       </div>
