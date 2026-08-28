@@ -25,6 +25,10 @@ describe("normalizeRegistration", () => {
     assert.equal(normalizeRegistration("n628aa"), "N628AA");
   });
 
+  it("preserves a typed hyphen instead of inventing a prefix", () => {
+    assert.equal(normalizeRegistration("ZZ-ZZZZ"), "ZZ-ZZZZ");
+  });
+
   it("rejects empty or implausible input", () => {
     assert.equal(normalizeRegistration(""), null);
     assert.equal(normalizeRegistration("x"), null);

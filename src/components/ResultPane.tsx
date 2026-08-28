@@ -28,7 +28,15 @@ function factsFor(aircraft: AircraftFactSheet): Fact[] {
   ].filter((fact) => Boolean(fact.value));
 }
 
-function PhotoBlock({ photo, featured }: { photo: Photo; featured: boolean }) {
+function PhotoBlock({
+  photo,
+  featured,
+  registration,
+}: {
+  photo: Photo;
+  featured: boolean;
+  registration: string;
+}) {
   const image = (
     // Planespotters ToS: load their URL as-is in the browser, do not proxy.
     // eslint-disable-next-line @next/next/no-img-element
@@ -36,8 +44,8 @@ function PhotoBlock({ photo, featured }: { photo: Photo; featured: boolean }) {
       src={photo.url}
       alt={
         featured
-          ? `Photographie de l’avion ${photo.sourceName}`
-          : `Photo supplémentaire (${photo.sourceName})`
+          ? `Photographie de l’avion ${registration}`
+          : `Photo supplémentaire de ${registration}`
       }
       width={photo.width ?? 800}
       height={photo.height ?? 530}
@@ -75,11 +83,16 @@ export function ResultPane({ aircraft }: { aircraft: AircraftFactSheet }) {
 
       {hero ? (
         <div className="photos">
-          <PhotoBlock photo={hero} featured />
+          <PhotoBlock photo={hero} featured registration={aircraft.registration} />
           {gallery.length > 0 ? (
             <div className="photo-gallery">
               {gallery.slice(0, 4).map((photo) => (
-                <PhotoBlock key={photo.url} photo={photo} featured={false} />
+                <PhotoBlock
+                  key={photo.url}
+                  photo={photo}
+                  featured={false}
+                  registration={aircraft.registration}
+                />
               ))}
             </div>
           ) : null}

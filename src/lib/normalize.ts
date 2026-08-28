@@ -111,6 +111,7 @@ const MULTI_LETTER_PREFIXES = [
 ] as const;
 
 const NO_HYPHEN_PREFIXES = ["N", "JA", "HL"];
+const SINGLE_LETTER_PREFIXES = ["B", "C", "D", "F", "G", "I"];
 
 function compact(value: string): string {
   return value.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -129,8 +130,9 @@ function hyphenate(compactReg: string): string {
     }
   }
 
-  if (/^[BCDFGIJMPSZ]$/.test(compactReg[0] ?? "") && compactReg.length >= 3) {
-    return `${compactReg[0]}-${compactReg.slice(1)}`;
+  const first = compactReg[0] ?? "";
+  if (SINGLE_LETTER_PREFIXES.includes(first) && compactReg.length >= 3) {
+    return `${first}-${compactReg.slice(1)}`;
   }
 
   return compactReg;
@@ -141,6 +143,22 @@ export function normalizeRegistration(raw: string): string | null {
   const cleaned = compact(raw);
   if (cleaned.length < 2 || cleaned.length > 10) return null;
   if (!/^[A-Z0-9]+$/.test(cleaned)) return null;
+
+  if (/[-\s]/.test(raw)) {
+    const parts = raw
+      .toUpperCase()
+      .split(/[^A-Z0-9]+/)
+      .filter(Boolean);
+    if (parts.length >= 2) {
+      const prefix = parts[0];
+      const rest = parts.slice(1).join("");
+      if (NO_HYPHEN_PREFIXES.some((item) => prefix.startsWith(item))) {
+        return `${prefix}${rest}`;
+      }
+      return `${prefix}-${rest}`;
+    }
+  }
+
   return hyphenate(cleaned);
 }
 

@@ -56,6 +56,7 @@ export async function commonsPhotos(registration: string): Promise<Photo[]> {
     const data = await fetchJson<CommonsResponse>(url);
     const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
     const photos: Photo[] = [];
+    const seenStems = new Set<string>();
 
     for (const page of pages) {
       const info = page.imageinfo?.[0];
@@ -63,6 +64,12 @@ export async function commonsPhotos(registration: string): Promise<Photo[]> {
       const src = info.thumburl || info.url;
       const link = info.descriptionurl;
       if (!src || !link) continue;
+      const stem = (page.title ?? src)
+        .toLowerCase()
+        .replace(/\.(jpe?g|png|gif|webp)$/i, "")
+        .replace(/[^a-z0-9]+/g, "");
+      if (stem && seenStems.has(stem)) continue;
+      if (stem) seenStems.add(stem);
       photos.push({
         url: src,
         width: info.thumbwidth,
